@@ -44,6 +44,14 @@ Path(os.environ['MDEV_RUNTIME_DIR'], 'firmware').touch()
 
 
 class VMTests(VMFixture):
+    def test_disk_mode_is_set_by_supervisor(self):
+        self.runner.write_text('#!/bin/sh\necho "$MDEV_DISK_MODE" > "$MDEV_RUNTIME_DIR/mode"\n')
+        with patch.dict(os.environ, MDEV_DISK_MODE='fresh'):
+            for name, persistent in [('fresh', False), ('persistent', True)]:
+                mdev.create(self.store, name, self.image, self.runner, persistent)
+                self.assertEqual(mdev.run_vm(self.store, name), 0)
+                self.assertEqual((self.store / name / 'runtime/mode').read_text().strip(), name)
+
     def test_empty_list(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             mdev.list_vms(self.store)

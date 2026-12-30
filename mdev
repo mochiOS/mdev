@@ -220,7 +220,8 @@ def run_locked(path, held, echo):
             Path(temporary).unlink(missing_ok=True)
     env = os.environ.copy()
     env.update(value['environment'])
-    env.update(MDEV_RUNTIME_DIR=str(runtime), MDEV_IMAGE=str(disk))
+    env.update(MDEV_RUNTIME_DIR=str(runtime), MDEV_IMAGE=str(disk),
+               MDEV_DISK_MODE='persistent' if value['persistent'] else 'fresh')
     print(f"starting {name}: {'persistent disk' if value['persistent'] else 'fresh private disk; guest changes reset on next boot'}", flush=True)
     return supervisor.supervise(path, value, env, held, save, echo)
 
